@@ -1,36 +1,52 @@
 /* =========================================================
-   HARDWARE DETECTION (Fixes Mobile Stutter)
+   HARDWARE DETECTION (Works properly on Touch Laptops too)
 ========================================================= */
-const isMobileDevice = window.matchMedia("(max-width: 900px)").matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const isMobileDevice = window.matchMedia("(max-width: 900px)").matches || !hasFinePointer;
 
 /* =========================================================
-   CUSTOM CURSOR (Desktop Only)
+   SMOOTH TRAILING CURSOR RING (Desktop Mouse Only)
 ========================================================= */
-const dot = document.querySelector('.cursor-dot');
 const outline = document.querySelector('.cursor-outline');
 
-if (!isMobileDevice) {
+if (!isMobileDevice && outline) {
   let mouseX = 0, mouseY = 0;
   let outlineX = 0, outlineY = 0;
+  let isCursorVisible = false;
 
   window.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
-    if (dot) {
-      dot.style.left = `${mouseX}px`;
-      dot.style.top = `${mouseY}px`;
+
+    if (!isCursorVisible) {
+      outlineX = mouseX;
+      outlineY = mouseY;
+      outline.classList.add('visible');
+      isCursorVisible = true;
     }
   });
 
+  // Hide ring cleanly when cursor leaves the viewport
+  document.addEventListener('mouseleave', () => {
+    outline.classList.remove('visible');
+    isCursorVisible = false;
+  });
+
+  // Hide ring when hovering over Google Drive video iframes
+  document.querySelectorAll('iframe').forEach(frame => {
+    frame.addEventListener('mouseenter', () => {
+      outline.classList.remove('visible');
+      isCursorVisible = false;
+    });
+  });
+
   function animateCursor() {
-    if (outline) {
-      let dx = mouseX - outlineX;
-      let dy = mouseY - outlineY;
-      outlineX += dx * 0.15;
-      outlineY += dy * 0.15;
-      outline.style.left = `${outlineX}px`;
-      outline.style.top = `${outlineY}px`;
-    }
+    let dx = mouseX - outlineX;
+    let dy = mouseY - outlineY;
+    outlineX += dx * 0.18;
+    outlineY += dy * 0.18;
+    outline.style.left = `${outlineX}px`;
+    outline.style.top = `${outlineY}px`;
     requestAnimationFrame(animateCursor);
   }
   animateCursor();
