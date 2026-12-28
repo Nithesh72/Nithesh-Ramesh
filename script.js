@@ -7,7 +7,6 @@ const isMobileDevice = window.matchMedia("(max-width: 900px)").matches || !hasFi
 /* =========================================================
    CAD VIEWPORT HUD SETUP (Scroll Line, Crosshairs, Coords)
 ========================================================= */
-// 1. Razor-thin scroll progress line inside navbar
 const navbar = document.getElementById('navbar');
 let scrollProgressEl = null;
 
@@ -17,7 +16,6 @@ if (navbar) {
   navbar.appendChild(scrollProgressEl);
 }
 
-// 2. Corner registration crosshairs (+) on cards
 const crosshairCards = document.querySelectorAll('.stat-card, .info-card, .linear-card, .footer-box');
 crosshairCards.forEach(card => {
   ['tl', 'tr', 'bl', 'br'].forEach(pos => {
@@ -28,7 +26,6 @@ crosshairCards.forEach(card => {
   });
 });
 
-// 3. Bottom-left X / Y Coordinate Readout (Desktop Only)
 let hudCoordsEl = null;
 let hudXEl = null;
 let hudYEl = null;
@@ -112,7 +109,7 @@ if (!isMobileDevice && outline) {
   }
   animateCursor();
 
-  const interactables = document.querySelectorAll('a, button, .project-card, .close-btn, .overlay-img, .overlay-video');
+  const interactables = document.querySelectorAll('a, button, .project-card, .close-btn, .overlay-img, .overlay-video, .compare-tab');
   interactables.forEach(el => {
     el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
     el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
@@ -202,6 +199,62 @@ if (!isMobileDevice) {
 }
 
 /* =========================================================
+   INTERACTIVE CAD-TO-REALITY SPLIT SLIDER
+========================================================= */
+const compareStage = document.getElementById('robocon2026-compare');
+
+if (compareStage) {
+  const compareRange = compareStage.querySelector('.compare-range');
+  const cadImg = compareStage.querySelector('.compare-cad');
+  const realImg = compareStage.querySelector('.compare-real');
+  const badgeCad = compareStage.querySelector('.badge-cad');
+  const badgeReal = compareStage.querySelector('.badge-real');
+  const captionEl = document.getElementById('robocon2026-compare-caption');
+  const compareTabs = document.querySelectorAll('.compare-tab');
+
+  function setComparePosition(value) {
+    const clamped = Math.min(Math.max(Number(value), 0), 100);
+    compareStage.style.setProperty('--split', `${clamped}%`);
+    if (compareRange) compareRange.value = clamped;
+    if (badgeCad) badgeCad.classList.toggle('dimmed', clamped < 18);
+    if (badgeReal) badgeReal.classList.toggle('dimmed', clamped > 82);
+  }
+
+  if (compareRange) {
+    compareRange.addEventListener('input', (e) => {
+      setComparePosition(e.target.value);
+    });
+  }
+
+  compareTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.classList.contains('active')) return;
+
+      compareTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const newCad = tab.getAttribute('data-cad-src');
+      const newReal = tab.getAttribute('data-real-src');
+      const newCaption = tab.getAttribute('data-caption');
+
+      cadImg.style.opacity = '0';
+      realImg.style.opacity = '0';
+
+      setTimeout(() => {
+        cadImg.src = newCad;
+        realImg.src = newReal;
+        if (captionEl && newCaption) captionEl.textContent = newCaption;
+        setComparePosition(50);
+        cadImg.style.opacity = '1';
+        realImg.style.opacity = '1';
+      }, 150);
+    });
+  });
+
+  setComparePosition(50);
+}
+
+/* =========================================================
    SCROLL REVEAL (Clean Mechanical Snap)
 ========================================================= */
 const fadeUpObserver = new IntersectionObserver((entries) => {
@@ -247,20 +300,38 @@ let lbPointY = 0;
 let lbPanning = false;
 let lbStartX = 0;
 let lbStartY = 0;
+let activeLightboxImg = null;
+
+window.addEventListener('mousemove', (e) => {
+  if (!lbPanning || !activeLightboxImg) return;
+  e.preventDefault();
+  lbPointX = e.clientX - lbStartX;
+  lbPointY = e.clientY - lbStartY;
+  activeLightboxImg.style.transform = `translate(${lbPointX}px, ${lbPointY}px) scale(${lbScale})`;
+});
+
+window.addEventListener('mouseup', () => {
+  if (lbPanning && activeLightboxImg) {
+    lbPanning = false;
+    activeLightboxImg.classList.remove('dragging');
+  }
+});
 
 function openLightbox(element) {
   const lightbox = document.getElementById('lightbox-modal');
   const wrapper = lightbox.querySelector('.lightbox-content-wrapper');
-  wrapper.innerHTML = ''; 
+  wrapper.innerHTML = '';
+  activeLightboxImg = null;
 
   document.querySelectorAll('.overlay-video').forEach(v => {
-      if(v.pause) v.pause();
+    if (v.pause) v.pause();
   });
 
   if (element.tagName === 'IMG') {
     const img = document.createElement('img');
     img.src = element.src;
     img.classList.add('zoomable-img');
+    activeLightboxImg = img;
 
     lbScale = 1; lbPointX = 0; lbPointY = 0;
     img.style.transform = `translate(0px, 0px) scale(1)`;
@@ -292,21 +363,6 @@ function openLightbox(element) {
       }
     });
 
-    window.addEventListener('mousemove', (e) => {
-      if (!lbPanning) return;
-      e.preventDefault();
-      lbPointX = e.clientX - lbStartX;
-      lbPointY = e.clientY - lbStartY;
-      img.style.transform = `translate(${lbPointX}px, ${lbPointY}px) scale(${lbScale})`;
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (lbPanning) {
-        lbPanning = false;
-        img.classList.remove('dragging');
-      }
-    });
-
     wrapper.appendChild(img);
   } else if (element.tagName === 'VIDEO') {
     const video = document.createElement('video');
@@ -315,7 +371,7 @@ function openLightbox(element) {
     video.autoplay = true;
     wrapper.appendChild(video);
   } else {
-      return; 
+    return; 
   }
 
   lightbox.classList.add('active');
@@ -326,15 +382,17 @@ function closeLightbox(e) {
     const lightbox = document.getElementById('lightbox-modal');
     lightbox.classList.remove('active');
     const wrapper = lightbox.querySelector('.lightbox-content-wrapper');
-    wrapper.innerHTML = ''; 
+    wrapper.innerHTML = '';
+    activeLightboxImg = null;
+    lbPanning = false;
   }
 }
 
 document.querySelectorAll('.overlay-img, .overlay-video').forEach(media => {
-  if(media.tagName !== 'IFRAME') {
-      media.addEventListener('click', function() {
-        openLightbox(this);
-      });
+  if (media.tagName !== 'IFRAME') {
+    media.addEventListener('click', function() {
+      openLightbox(this);
+    });
   }
 });
 
