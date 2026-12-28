@@ -5,6 +5,69 @@ const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").m
 const isMobileDevice = window.matchMedia("(max-width: 900px)").matches || !hasFinePointer;
 
 /* =========================================================
+   CAD VIEWPORT HUD SETUP (Scroll Line, Crosshairs, Coords)
+========================================================= */
+// 1. Razor-thin scroll progress line inside navbar
+const navbar = document.getElementById('navbar');
+let scrollProgressEl = null;
+
+if (navbar) {
+  scrollProgressEl = document.createElement('div');
+  scrollProgressEl.className = 'hud-scroll-progress';
+  navbar.appendChild(scrollProgressEl);
+}
+
+// 2. Corner registration crosshairs (+) on cards
+const crosshairCards = document.querySelectorAll('.stat-card, .info-card, .linear-card, .footer-box');
+crosshairCards.forEach(card => {
+  ['tl', 'tr', 'bl', 'br'].forEach(pos => {
+    const tick = document.createElement('span');
+    tick.className = `cad-crosshair ${pos}`;
+    tick.setAttribute('aria-hidden', 'true');
+    card.appendChild(tick);
+  });
+});
+
+// 3. Bottom-left X / Y Coordinate Readout (Desktop Only)
+let hudCoordsEl = null;
+let hudXEl = null;
+let hudYEl = null;
+let hudScrollEl = null;
+
+if (!isMobileDevice) {
+  hudCoordsEl = document.createElement('div');
+  hudCoordsEl.className = 'cad-hud-coords';
+  hudCoordsEl.setAttribute('aria-hidden', 'true');
+  hudCoordsEl.innerHTML = `
+    <span class="cad-hud-dot"></span>
+    <span>X <strong id="hud-x">0000</strong></span>
+    <span>Y <strong id="hud-y">0000</strong></span>
+    <span class="cad-hud-sep">/</span>
+    <span>POS <strong id="hud-scroll">00%</strong></span>
+  `;
+  document.body.appendChild(hudCoordsEl);
+  hudXEl = document.getElementById('hud-x');
+  hudYEl = document.getElementById('hud-y');
+  hudScrollEl = document.getElementById('hud-scroll');
+}
+
+function updateScrollProgress() {
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = docHeight > 0 ? Math.min(Math.max(window.scrollY / docHeight, 0), 1) : 0;
+
+  if (scrollProgressEl) {
+    scrollProgressEl.style.transform = `scaleX(${progress})`;
+  }
+  if (hudScrollEl) {
+    hudScrollEl.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
+  }
+}
+
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
+window.addEventListener('resize', updateScrollProgress, { passive: true });
+updateScrollProgress();
+
+/* =========================================================
    SMOOTH TRAILING CURSOR RING (Desktop Mouse Only)
 ========================================================= */
 const outline = document.querySelector('.cursor-outline');
@@ -26,13 +89,11 @@ if (!isMobileDevice && outline) {
     }
   });
 
-  // Hide ring cleanly when cursor leaves the viewport
   document.addEventListener('mouseleave', () => {
     outline.classList.remove('visible');
     isCursorVisible = false;
   });
 
-  // Hide ring when hovering over Google Drive video iframes
   document.querySelectorAll('iframe').forEach(frame => {
     frame.addEventListener('mouseenter', () => {
       outline.classList.remove('visible');
@@ -85,20 +146,58 @@ if (!isMobileDevice) {
 }
 
 /* =========================================================
-   DYNAMIC SPOTLIGHT GLOW EFFECT (Cards & Buttons)
+   PROXIMITY BORDER GLOW + HUD COORDINATE ENGINE (Desktop)
 ========================================================= */
 if (!isMobileDevice) {
   const glowElements = document.querySelectorAll('.stat-card, .info-card, .linear-card, .footer-box, .btn-secondary');
-  
-  window.addEventListener('mousemove', (e) => {
+  let pointerX = -9999;
+  let pointerY = -9999;
+  let pointerActive = false;
+  let glowRafScheduled = false;
+
+  function renderProximityGlow() {
+    glowRafScheduled = false;
+    if (!pointerActive) return;
+
     glowElements.forEach(el => {
       const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      
-      el.style.setProperty('--mouse-x', `${x}px`);
-      el.style.setProperty('--mouse-y', `${y}px`);
+      el.style.setProperty('--mouse-x', `${pointerX - rect.left}px`);
+      el.style.setProperty('--mouse-y', `${pointerY - rect.top}px`);
     });
+
+    if (hudXEl && hudYEl) {
+      hudXEl.textContent = String(Math.round(pointerX)).padStart(4, '0');
+      hudYEl.textContent = String(Math.round(pointerY + window.scrollY)).padStart(4, '0');
+    }
+  }
+
+  function scheduleGlowUpdate() {
+    if (!glowRafScheduled) {
+      glowRafScheduled = true;
+      requestAnimationFrame(renderProximityGlow);
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+
+    if (!pointerActive) {
+      pointerActive = true;
+      document.body.classList.add('pointer-active');
+      if (hudCoordsEl) hudCoordsEl.classList.add('visible');
+    }
+    scheduleGlowUpdate();
+  });
+
+  window.addEventListener('scroll', () => {
+    if (pointerActive) scheduleGlowUpdate();
+  }, { passive: true });
+
+  document.addEventListener('mouseleave', () => {
+    pointerActive = false;
+    document.body.classList.remove('pointer-active');
+    if (hudCoordsEl) hudCoordsEl.classList.remove('visible');
   });
 }
 
@@ -247,6 +346,7 @@ function openProjectView(projectId) {
   if (overlay) {
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('modal-open');
   }
 }
 
@@ -258,6 +358,7 @@ function closeProjectView() {
     videos.forEach(v => v.pause());
   });
   document.body.style.overflow = 'auto';
+  document.body.classList.remove('modal-open');
 }
 
 document.addEventListener('keydown', (e) => {
