@@ -53,7 +53,7 @@ h1, h2, h3, h4, .hero-title, .card-title, .overlay-title {
   font-weight: 700;
 }
 
-/* Hide the old dot; keep a clean trailing ring around the real pointer */
+/* Smooth trailing ring around the real pointer */
 .cursor-dot {
   display: none;
 }
@@ -113,6 +113,19 @@ body.cursor-hover .cursor-outline {
 .orb-2 { width: 60vw; height: 60vw; background: rgba(120, 120, 120, 0.05); bottom: -15%; right: -10%; opacity: 0.5; animation: floatSlow2 38s infinite alternate ease-in-out; }
 .orb-3 { width: 45vw; height: 45vw; background: rgba(200, 200, 200, 0.04); top: 35%; left: 25%; opacity: 0.4; animation: floatSlow3 30s infinite alternate ease-in-out; }
 
+@keyframes floatSlow1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(6vw, 4vh) scale(1.06); }
+}
+@keyframes floatSlow2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-5vw, -6vh) scale(1.08); }
+}
+@keyframes floatSlow3 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(4vw, -5vh) scale(0.95); }
+}
+
 .cad-bg-wrapper { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; overflow: hidden; display: flex; align-items: center; }
 .cad-bg-img {
   position: absolute; max-width: 1200px; width: 90vw; height: auto; opacity: 0;
@@ -140,6 +153,21 @@ body.cursor-hover .cursor-outline {
 .nav-link { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; transition: var(--transition); font-weight: 500;}
 .nav-link:hover { color: var(--text-primary); }
 .nav-actions { display: flex; gap: 10px; }
+
+/* Razor-thin Scroll Progress Line inside Navbar */
+.hud-scroll-progress {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.95) 100%);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
 
 .btn { display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; padding: 10px 18px; border-radius: 10px; text-decoration: none; transition: var(--transition); }
 .btn-primary { background: var(--text-primary); color: var(--bg-dark); border: 1px solid var(--text-primary); }
@@ -174,7 +202,8 @@ body.cursor-hover .cursor-outline {
 .about-text p { color: var(--text-secondary); }
 
 .about-cards { display: flex; flex-direction: column; gap: 16px; }
-.info-card { background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 28px; border-radius: 32px; backdrop-filter: blur(10px); }
+.info-card { background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 28px; border-radius: 32px; backdrop-filter: blur(10px); transition: var(--transition); }
+.info-card:hover { border-color: var(--border-highlight); }
 .info-card h3 { font-size: 1.1rem; margin-bottom: 4px; }
 .info-meta { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; font-weight: 500;}
 .info-card p { font-size: 0.9rem; color: var(--text-secondary); }
@@ -210,7 +239,8 @@ body.cursor-hover .cursor-outline {
 .skill-list li { list-style: none; font-size: 0.9rem; color: var(--text-secondary); padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.03); }
 
 .footer { padding: 80px 0 40px; border-top: 1px solid var(--border-subtle); }
-.footer-box { background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 32px; padding: 48px; margin-bottom: 40px; backdrop-filter: blur(10px); }
+.footer-box { background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 32px; padding: 48px; margin-bottom: 40px; backdrop-filter: blur(10px); transition: var(--transition); }
+.footer-box:hover { border-color: var(--border-highlight); }
 .footer-box h2 { font-size: 2rem; margin-bottom: 8px; letter-spacing: normal;}
 .footer-box p { color: var(--text-secondary); margin-bottom: 24px; font-size: 1.1rem;}
 .footer-actions { display: flex; gap: 12px; }
@@ -223,24 +253,26 @@ body.cursor-hover .cursor-outline {
 .quote-meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
 
 /* =========================================================
-   DYNAMIC SPOTLIGHT GLOW CLASSES
+   PROXIMITY BORDER GLOW + INNER SPOTLIGHT (LINEAR / VERCEL)
 ========================================================= */
 .stat-card, .info-card, .linear-card, .footer-box, .btn-secondary {
   position: relative;
   overflow: hidden;
 }
 
+/* Inner soft spotlight (activates on direct hover) */
 .stat-card::before, .info-card::before, .linear-card::before, .footer-box::before, .btn-secondary::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; width: 100%; height: 100%;
+  inset: 0;
+  border-radius: inherit;
   background: radial-gradient(
-    500px circle at var(--mouse-x, 0) var(--mouse-y, 0),
-    rgba(255, 255, 255, 0.08),
-    transparent 40%
+    520px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(255, 255, 255, 0.075),
+    transparent 42%
   );
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.35s ease;
   pointer-events: none;
   z-index: 0;
 }
@@ -249,9 +281,149 @@ body.cursor-hover .cursor-outline {
   opacity: 1;
 }
 
-.stat-card > *, .info-card > *, .linear-card > *:not(.card-image-wrapper), .footer-box > *, .btn-secondary > * {
+/* 1.5px Proximity Border Glow (illuminates neighbouring cards too) */
+.stat-card::after, .info-card::after, .linear-card::after, .footer-box::after, .btn-secondary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    400px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0.22) 35%,
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+body.pointer-active .stat-card::after,
+body.pointer-active .info-card::after,
+body.pointer-active .linear-card::after,
+body.pointer-active .footer-box::after,
+body.pointer-active .btn-secondary::after {
+  opacity: 1;
+}
+
+.stat-card > *:not(.cad-crosshair),
+.info-card > *:not(.cad-crosshair),
+.linear-card > *:not(.card-image-wrapper):not(.cad-crosshair),
+.footer-box > *:not(.cad-crosshair),
+.btn-secondary > * {
   position: relative;
   z-index: 1;
+}
+
+/* =========================================================
+   CAD VIEWPORT HUD DETAILS (CROSSHAIRS + COORDINATE BAR)
+========================================================= */
+.cad-crosshair {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.2;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+}
+
+.cad-crosshair::before,
+.cad-crosshair::after {
+  content: "";
+  position: absolute;
+  background-color: #ffffff;
+}
+
+/* Horizontal & vertical 1px drafting ticks */
+.cad-crosshair::before {
+  top: 3px;
+  left: 0;
+  width: 7px;
+  height: 1px;
+}
+
+.cad-crosshair::after {
+  top: 0;
+  left: 3px;
+  width: 1px;
+  height: 7px;
+}
+
+.cad-crosshair.tl { top: 13px; left: 13px; }
+.cad-crosshair.tr { top: 13px; right: 13px; }
+.cad-crosshair.bl { bottom: 13px; left: 13px; }
+.cad-crosshair.br { bottom: 13px; right: 13px; }
+
+.stat-card:hover .cad-crosshair,
+.info-card:hover .cad-crosshair,
+.linear-card:hover .cad-crosshair,
+.footer-box:hover .cad-crosshair {
+  opacity: 0.85;
+  transform: rotate(90deg) scale(1.15);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
+}
+
+/* Quiet bottom-left X / Y Coordinate Readout */
+.cad-hud-coords {
+  position: fixed;
+  bottom: 20px;
+  left: 24px;
+  z-index: 90;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(8, 8, 8, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(248, 250, 252, 0.5);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.cad-hud-coords.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.modal-open .cad-hud-coords {
+  opacity: 0 !important;
+}
+
+.cad-hud-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+.cad-hud-sep {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.cad-hud-coords strong {
+  color: rgba(248, 250, 252, 0.85);
+  font-weight: 500;
 }
 
 /* ==================== PROJECT OVERLAY MODALS ==================== */
@@ -332,7 +504,8 @@ body.cursor-hover .cursor-outline {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (hover: none), (pointer: coarse), (max-width: 900px) {
-  .cursor-dot, .cursor-outline { display: none !important; opacity: 0; visibility: hidden; }
+  .cursor-dot, .cursor-outline, .cad-hud-coords { display: none !important; opacity: 0; visibility: hidden; }
+  .stat-card::after, .info-card::after, .linear-card::after, .footer-box::after, .btn-secondary::after { display: none !important; }
 }
 
 @media (max-width: 900px) {
