@@ -63,7 +63,7 @@
 
       <div class="nav-actions">
         <a href="mailto:nithesh.23au@kct.ac.in" class="btn btn-secondary" onclick="triggerRedirect(event, 'mailto:nithesh.23au@kct.ac.in', 'Email Client', false)">Contact</a>
-        <a href="Nithesh Ramesh-Resume.docx" download class="btn btn-primary" onclick="triggerResumeDownload(event)">Resume ↓</a>
+        <a href="Nithesh_Ramesh_Robotics_Design_Resume.docx" download class="btn btn-primary" onclick="triggerResumeDownload(event)">Resume ↓</a>
       </div>
     </div>
   </header>
@@ -286,7 +286,6 @@
           <h3>3D CAD & Modeling</h3>
           <ul class="skill-list">
             <li>Fusion 360 (Advanced)</li>
-             <li>Siemens NX (Design & Drafting)</li>
             <li>SolidWorks</li>
             <li>3D Animation</li>
             <li>Product Rendering</li>
@@ -337,7 +336,7 @@
 
       <div class="footer-bottom">
         <span class="mono-label">© Nithesh Ramesh — Coimbatore, India</span>
-        <a href="Nithesh Ramesh-Resume.docx" download class="footer-link" onclick="triggerResumeDownload(event)">Download Resume (.DOCX)</a>
+        <a href="Nithesh_Ramesh_Robotics_Design_Resume.docx" download class="footer-link" onclick="triggerResumeDownload(event)">Download Resume (.DOCX)</a>
       </div>
     </div>
   </footer>
@@ -461,6 +460,39 @@
         <div class="overlay-section">
           <h2>Project Overview</h2>
           <p>Engineered a coordinated dual-robot system—featuring one manual 4-wheel robot and one fully autonomous tracked robot. The system was designed to navigate a complex obstacle course, retrieve payload boxes, and accurately deposit them into a vertical rack matrix to execute strategic Tic-Tac-Toe (XO) game plays.</p>
+        </div>
+
+        <!-- INTERACTIVE CAD-TO-REALITY SPLIT SLIDER -->
+        <div class="cad-compare-card">
+          <div class="cad-compare-header">
+            <div class="cad-compare-title">
+              <span class="mono-label">CAD-TO-REALITY // DRAG HANDLE TO INSPECT</span>
+              <h3>Fusion 360 Assembly vs. Fabricated Build</h3>
+            </div>
+            <div class="cad-compare-tabs" role="tablist">
+              <button type="button" class="compare-tab active" data-cad-src="robocon2026-autonomous-cad.png" data-real-src="robocon2026-autonomous-tracked.png" data-caption="Autonomous Tracked Robot — Fusion 360 CAD assembly vs. fabricated TPU-treaded build">Autonomous Tracked</button>
+              <button type="button" class="compare-tab" data-cad-src="robocon2026-manual-cad.png" data-real-src="robocon2026-manual-4wheel.png" data-caption="Manual 4-Wheel Platform — Fusion 360 CAD assembly vs. fabricated competition build">Manual 4-Wheel</button>
+            </div>
+          </div>
+
+          <div class="cad-compare-stage" id="robocon2026-compare" style="--split: 50%;">
+            <img src="robocon2026-autonomous-tracked.png" alt="Robocon 2026 Fabricated Robot" class="compare-img compare-real" draggable="false" />
+            <img src="robocon2026-autonomous-cad.png" alt="Robocon 2026 Fusion 360 CAD" class="compare-img compare-cad" draggable="false" />
+
+            <span class="compare-badge badge-cad">FUSION 360 CAD</span>
+            <span class="compare-badge badge-real">REAL HARDWARE</span>
+
+            <div class="compare-divider" aria-hidden="true">
+              <div class="compare-handle">
+                <span>‹</span>
+                <span>›</span>
+              </div>
+            </div>
+
+            <input type="range" min="0" max="100" value="50" step="0.5" class="compare-range" aria-label="Compare Fusion 360 CAD assembly and real fabricated hardware" />
+          </div>
+
+          <span class="media-caption" id="robocon2026-compare-caption">Autonomous Tracked Robot — Fusion 360 CAD assembly vs. fabricated TPU-treaded build</span>
         </div>
 
         <div class="overlay-media-grid">
@@ -679,7 +711,7 @@
     </div>
   </div>
 
-  <!-- NEW LIGHTBOX MODAL -->
+  <!-- LIGHTBOX MODAL -->
   <div id="lightbox-modal" class="lightbox-modal" onclick="closeLightbox(event)">
     <span class="lightbox-close" onclick="closeLightbox(event)">✕</span>
     <div class="lightbox-content-wrapper">
