@@ -22,8 +22,13 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html, body, a, button, .project-card, .close-btn, .overlay-img, .overlay-video {
-  cursor: none; 
+/* Always keep the native cursor visible so it never disappears */
+html, body {
+  cursor: default;
+}
+
+a, button, .project-card, .close-btn, .overlay-img, .overlay-video {
+  cursor: pointer;
 }
 
 html {
@@ -48,30 +53,35 @@ h1, h2, h3, h4, .hero-title, .card-title, .overlay-title {
   font-weight: 700;
 }
 
+/* Hide the old dot; keep a clean trailing ring around the real pointer */
 .cursor-dot {
-  width: 6px; height: 6px;
-  background-color: #fff;
-  position: fixed; top: 0; left: 0;
-  border-radius: 50%;
-  pointer-events: none; z-index: 9999;
-  transform: translate(-50%, -50%);
+  display: none;
 }
 
 .cursor-outline {
-  width: 32px; height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  position: fixed; top: 0; left: 0;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  position: fixed;
+  top: 0;
+  left: 0;
   border-radius: 50%;
-  pointer-events: none; z-index: 9998;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
   transform: translate(-50%, -50%);
-  transition: width 0.25s ease-out, height 0.25s ease-out, background-color 0.25s ease-out, border-color 0.25s ease-out;
+  transition: width 0.22s ease-out, height 0.22s ease-out, background-color 0.22s ease-out, border-color 0.22s ease-out, opacity 0.2s ease-out;
+}
+
+.cursor-outline.visible {
+  opacity: 1;
 }
 
 body.cursor-hover .cursor-outline {
-  width: 54px; height: 54px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(2px);
+  width: 44px;
+  height: 44px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
 .gemini-bg {
@@ -244,7 +254,6 @@ body.cursor-hover .cursor-outline {
   z-index: 1;
 }
 
-
 /* ==================== PROJECT OVERLAY MODALS ==================== */
 .project-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 2000; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow-y: auto; padding: 40px 24px; display: flex; align-items: flex-start; justify-content: center; }
 .project-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -297,14 +306,12 @@ body.cursor-hover .cursor-outline {
 .lightbox-close:hover { background: rgba(255,255,255,0.2); }
 .lightbox-content-wrapper { max-width: 90vw; max-height: 90vh; display: flex; align-items: center; justify-content: center; }
 
-/* Zoomable Image CSS */
 .lightbox-content-wrapper img {
   max-width: 100%; max-height: 90vh; object-fit: contain; border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.8); border: 1px solid var(--border-highlight);
   transition: transform 0.1s linear; will-change: transform; cursor: zoom-in;
 }
 
-/* Grabbing cursor states */
 .lightbox-content-wrapper img.zoomed { cursor: grab; }
 .lightbox-content-wrapper img.dragging { cursor: grabbing; transition: none; }
 
@@ -324,9 +331,11 @@ body.cursor-hover .cursor-outline {
 .redirect-spinner { width: 32px; height: 32px; border: 3px solid rgba(255, 255, 255, 0.1); border-top-color: #ffffff; border-radius: 50%; margin: 0 auto 16px; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 900px) {
-  html, body, a, button, .project-card, .close-btn, .overlay-img, .overlay-video { cursor: auto !important; }
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
   .cursor-dot, .cursor-outline { display: none !important; opacity: 0; visibility: hidden; }
+}
+
+@media (max-width: 900px) {
   .linear-card, .btn, .stat-card { transform: none !important; transition: background 0.3s ease, border 0.3s ease !important; }
   .hero-title { font-size: 2.2rem; }
   .about-grid, .projects-grid, .timeline-item, .skills-grid, .hero-stats, .overlay-media-grid { grid-template-columns: 1fr; gap: 24px; }
